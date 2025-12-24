@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teste Vocacional de Estudos – Gran</title>
+  <style>
+    :root {
+      --primary: #e63946; /* Vermelho Gran */
+      --dark: #1d1d1d;
+      --light: #f8f9fa;
+      --gray: #6c757d;
+      --border-radius: 12px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background-color: #f4f4f4;
+      color: var(--dark);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: 1.8rem;
+      color: #111;
+    }
+
+    .muted {
+      color: var(--gray);
+      margin-top: 0;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid transparent;
+      transition: transform 0.2s ease;
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: #333;
+    }
+
+    /* Custom Radio Styling */
+    .option-label {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border: 2px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option-label:hover {
+      background-color: #fcfcfc;
+      border-color: #ccc;
+    }
+
+    .option-label input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ccc;
+      border-radius: 50%;
+      margin-right: 12px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .option-label input[type="radio"]:checked {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+
+    /* Highlight selected option container */
+    .option-label:has(input:checked) {
+      border-color: var(--primary);
+      background-color: #fff5f5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 14px 24px;
+      border-radius: 8px;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      flex: 1;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--dark);
+      border: 2px solid #ddd;
+    }
+
+    button.secondary:hover {
+      background: #f0f0f0;
+    }
+
+    /* Results Section */
+    .result-container {
+      background: #fff;
+      border: 2px solid var(--dark);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      margin-top: 32px;
+      display: none; /* Hidden initially */
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 50px;
+      background: var(--dark);
+      color: #fff;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .result-title {
+      margin: 0 0 12px 0;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .tips-title {
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 6px;
+    }
+
+    ul {
+      padding-left: 20px;
+      color: #444;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .error-msg {
+      background-color: #ffebee;
+      color: #b00020;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 20px;
+      display: none;
+      font-weight: 500;
+      text-align: center;
+      border: 1px solid #ffcdd2;
+    }
+
+    /* Toast Notification */
+    .toast {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 8px;
+      padding: 16px;
+      position: fixed;
+      z-index: 1;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .toast.show {
+      visibility: visible;
+      animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    }
+
+    @keyframes fadein {
+      from {bottom: 0; opacity: 0;}
+      to {bottom: 30px; opacity: 1;}
+    }
+
+    @keyframes fadeout {
+      from {bottom: 30px; opacity: 1;}
+      to {bottom: 0; opacity: 0;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🧠 Teste Vocacional de Estudos</h1>
+    <p class="muted">Responda e descubra seu nível: <b>Em Construção</b>, <b>Em Evolução</b> ou <b>Mestre</b>.</p>
+  </header>
+
+  <form id="quiz">
+    <!-- Question 1 -->
+    <div class="card">
+      <div class="q-title">1) Sua rotina de estudos hoje é…</div>
+      <label class="option-label">
+        <input type="radio" name="q1" value="1"> 
+        A) Irregular, estudo quando dá
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q1" value="2"> 
+        B) Tenho uma rotina, mas às vezes falho
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q1" value="3"> 
+        C) Tenho constância e horários definidos
+      </label>
+    </div>
+
+    <!-- Question 2 -->
+    <div class="card">
+      <div class="q-title">2) Quando encontra dificuldade em um conteúdo, você…</div>
+      <label class="option-label">
+        <input type="radio" name="q2" value="1"> 
+        A) Costuma pular ou adiar
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q2" value="2"> 
+        B) Tenta entender, mas nem sempre aprofunda
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q2" value="3"> 
+        C) Revisa, busca outras explicações e insiste
+      </label>
+    </div>
+
+    <!-- Question 3 -->
+    <div class="card">
+      <div class="q-title">3) Seus materiais de estudo favoritos são…</div>
+      <label class="option-label">
+        <input type="radio" name="q3" value="1"> 
+        A) Vejo o que aparece primeiro
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q3" value="2"> 
+        B) Alterno entre videoaulas e PDFs
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q3" value="3"> 
+        C) Combino videoaulas, PDFs, revisões e questões
+      </label>
+    </div>
+
+    <!-- Question 4 -->
+    <div class="card">
+      <div class="q-title">4) Como você usa o Gran no dia a dia?</div>
+      <label class="option-label">
+        <input type="radio" name="q4" value="1"> 
+        A) De forma pontual
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q4" value="2"> 
+        B) Uso com certa frequência
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q4" value="3"> 
+        C) É minha principal plataforma de estudo
+      </label>
+    </div>
+
+    <!-- Question 5 -->
+    <div class="card">
+      <div class="q-title">5) A comunidade e trocas com outras pessoas…</div>
+      <label class="option-label">
+        <input type="radio" name="q5" value="1"> 
+        A) Quase não utilizo
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q5" value="2"> 
+        B) Às vezes acompanho e pego dicas
+      </label>
+      <label class="option-label">
+        <input type="radio" name="q5" value="3"> 
+        C) Me ajudam bastante a evoluir e manter a motivação
+      </label>
+    </div>
+
+    <div id="error" class="error-msg">⚠️ Por favor, responda todas as perguntas para ver seu diagnóstico.</div>
+
+    <div class="actions">
+      <button type="button" id="btnResult">Ver meu diagnóstico</button>
+      <button type="button" class="secondary" id="btnReset">Limpar</button>
+    </div>
+  </form>
+
+  <!-- Result Section -->
+  <div id="result" class="result-container">
+    <div id="badge" class="pill"></div>
+    <h2 id="title" class="result-title"></h2>
+    <p id="desc"></p>
+    
+    <h3 class="tips-title">📍 Foco para o próximo ano</h3>
+    <ul id="tips"></ul>
+
+    <div class="actions">
+      <button type="button" class="secondary" id="btnCopy" style="width:100%">
+        📋 Copiar resultado
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast for notifications -->
+<div id="toast" class="toast">Resultado copiado com sucesso!</div>
+
+<script>
+  const results = [
+    {
+      level: "🌱 Nível 1",
+      title: "Estudioso em Construção",
+      desc: "Você já começou — e isso é o passo mais importante. Agora é hora de ajustar rotina e método pra evoluir com consistência.",
+      tips: ["Criar uma rotina simples (mesmo que curta)", "Testar formatos (videoaulas e PDFs)", "Acompanhar revisões e questões aos poucos"]
+    },
+    {
+      level: "🚀 Nível 2",
+      title: "Estudioso em Evolução",
+      desc: "Você vem evoluindo e já tem base. O próximo passo é estudar com mais estratégia e constância pra ganhar ritmo.",
+      tips: ["Revisar com frequência", "Priorizar conteúdos e metas semanais", "Usar questões/simulados para medir evolução"]
+    },
+    {
+      level: "🏆 Nível 3",
+      title: "Mestre dos Estudos",
+      desc: "Você domina sua rotina e sabe como aprende melhor. Agora é manter constância, ajustar detalhes finos e acelerar o resultado.",
+      tips: ["Manter consistência e equilíbrio", "Aprimorar revisões e métricas", "Compartilhar dicas e fortalecer a comunidade"]
+    }
+  ];
+
+  function showToast(message) {
+    const x = document.getElementById("toast");
+    x.textContent = message;
+    x.className = "toast show";
+    setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+  }
+
+  function getScore() {
+    const form = document.getElementById("quiz");
+    const data = new FormData(form);
+    let total = 0;
+    let count = 0;
+
+    for (let i = 1; i <= 5; i++) {
+      const v = data.get("q" + i);
+      if (!v) return null; // If any question is unanswered
+      total += Number(v);
+      count++;
+    }
+    return total;
+  }
+
+  function pickResult(score) {
+    // Range: 5 to 15
+    if (score <= 8) return results[0];      // 5-8
+    if (score <= 12) return results[1];     // 9-12
+    return results[2];                      // 13-15
+  }
+
+  function renderResult(r) {
+    document.getElementById("badge").textContent = r.level;
+    document.getElementById("title").textContent = r.title;
+    document.getElementById("desc").textContent = r.desc;
+
+    const ul = document.getElementById("tips");
+    ul.innerHTML = "";
+    r.tips.forEach(t => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+
+    document.getElementById("result").style.display = "block";
+  }
+
+  document.getElementById("btnResult").addEventListener("click", () => {
+    const score = getScore();
+    const error = document.getElementById("error");
+
+    if (score === null) {
+      error.style.display = "block";
+      // Shake animation effect for error
+      error.style.transform = "translateX(5px)";
+      setTimeout(() => error.style.transform = "translateX(0)", 100);
+      return;
+    }
+
+    error.style.display = "none";
+    renderResult(pickResult(score));
+    
+    // Scroll smoothly to result
+    setTimeout(() => {
+        document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    document.getElementById("quiz").reset();
+    document.getElementById("result").style.display = "none";
+    document.getElementById("error").style.display = "none";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.getElementById("btnCopy").addEventListener("click", () => {
+    const badge = document.getElementById("badge").textContent;
+    const title = document.getElementById("title").textContent;
+    const desc = document.getElementById("desc").textContent;
+    const tips = [...document.querySelectorAll("#tips li")].map(li => "- " + li.textContent).join("\n");
+    
+    const textToCopy = `📊 *Meu Diagnóstico Gran*\n\n${badge} — ${title}\n${desc}\n\n🎯 *Foco para o próximo ano:*\n${tips}`;
+
+    // Robust copy method for iframes
+    const textarea = document.createElement("textarea");
+    textarea.value = textToCopy;
+    textarea.style.position = "fixed"; // Prevent scrolling to bottom
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    
+    try {
+      document.execCommand('copy');
+      showToast("Resultado copiado! Compartilhe agora.");
+    } catch (err) {
+      showToast("Erro ao copiar. Tente selecionar manualmente.");
+    }
+    
+    document.body.removeChild(textarea);
+  });
+</script>
+
+</body>
+</html>
